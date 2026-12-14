@@ -1,0 +1,139 @@
+{
+  "status": "analysis_complete",
+  "dataset": "Olist Brazilian E-Commerce Public Dataset",
+  "currency": "BRL",
+  "metrics": {
+    "orders_total": 99441,
+    "orders_delivered": 96478,
+    "eligible_delivered_orders": 96470,
+    "late_orders": 7826,
+    "on_time_delivery_rate": 0.918876,
+    "late_delivery_rate": 0.081124,
+    "average_late_days": 9.55,
+    "median_late_days": 5.81,
+    "item_value_brl": 13591643.7,
+    "freight_value_brl": 2251909.54,
+    "freight_to_item_value_ratio": 0.165683,
+    "repeat_customer_rate": 0.031188,
+    "review_mean_on_time": 4.294,
+    "review_mean_late": 2.567,
+    "review_score_gap": 1.728,
+    "review_mannwhitney_pvalue_display": "<1e-300 (floating-point underflow)",
+    "delay_review_spearman_rho": -0.1757,
+    "top10pct_seller_late_order_share": 0.7277,
+    "top10pct_seller_order_exposure_share": 0.6328,
+    "top10pct_seller_late_rate": 0.0922,
+    "all_seller_late_rate": 0.0802
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "title": "Late delivery is associated with substantially lower reviews",
+      "evidence": "On-time orders averaged 4.29/5; late orders averaged 2.57/5, a 1.73-point gap.",
+      "interpretation": "Descriptive observational association; not proof that lateness alone caused lower ratings.",
+      "test": "Mann–Whitney U, two-sided; p-value <1e-300 (floating-point underflow).",
+      "sample": {
+        "on_time_reviewed_orders": 88163,
+        "late_reviewed_orders": 7661
+      }
+    },
+    {
+      "id": "F2",
+      "title": "Late delivery varies materially by customer state",
+      "evidence": "Among states with at least 500 eligible delivered orders, MA had the highest late rate at 19.7% (141/717).",
+      "interpretation": "Investigate seller mix, carrier coverage, distance and product mix before prescribing a regional fix."
+    },
+    {
+      "id": "F3",
+      "title": "Freight exposure differs by product category",
+      "evidence": "Among categories with at least 100 orders, christmas supplies had the highest freight-to-item-value ratio at 36.7%.",
+      "interpretation": "This is freight charged relative to item price, not actual carrier cost or profit."
+    },
+    {
+      "id": "F4",
+      "title": "Late orders are somewhat concentrated among high-volume sellers",
+      "evidence": "Top 10% of sellers by late-order count account for 72.8% of late seller-order exposures and 63.3% of eligible seller-order exposures. Their late rate is 9.2% versus 8.0% overall.",
+      "interpretation": "Concentration is partly explained by volume; the rate difference is modest. Use seller scorecards and investigate context rather than blanket penalties."
+    }
+  ],
+  "data_quality": {
+    "inventory": [
+      {
+        "file": "olist_customers_dataset.csv",
+        "rows": 99441,
+        "columns": 5,
+        "missing_cells": 0,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "olist_geolocation_dataset.csv",
+        "rows": 1000163,
+        "columns": 5,
+        "missing_cells": 0,
+        "duplicate_rows": 261831
+      },
+      {
+        "file": "olist_order_items_dataset.csv",
+        "rows": 112650,
+        "columns": 7,
+        "missing_cells": 0,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "olist_order_payments_dataset.csv",
+        "rows": 103886,
+        "columns": 5,
+        "missing_cells": 0,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "olist_order_reviews_dataset.csv",
+        "rows": 99224,
+        "columns": 7,
+        "missing_cells": 145903,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "olist_orders_dataset.csv",
+        "rows": 99441,
+        "columns": 8,
+        "missing_cells": 4908,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "olist_products_dataset.csv",
+        "rows": 32951,
+        "columns": 9,
+        "missing_cells": 2448,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "olist_sellers_dataset.csv",
+        "rows": 3095,
+        "columns": 4,
+        "missing_cells": 0,
+        "duplicate_rows": 0
+      },
+      {
+        "file": "product_category_name_translation.csv",
+        "rows": 71,
+        "columns": 2,
+        "missing_cells": 0,
+        "duplicate_rows": 0
+      }
+    ],
+    "notes": [
+      "Geolocation contains over one million rows and substantial duplicates; deduplicate or aggregate by zip prefix before joining.",
+      "Aggregate reviews to order grain before joining to avoid row multiplication.",
+      "Exclude delivered orders missing actual or estimated delivery timestamps from timeliness denominator.",
+      "Use customer_unique_id, not customer_id, for repeat-customer analysis."
+    ]
+  },
+  "methodology_notes": [
+    "Historical observational marketplace data; not a current operating-company feed.",
+    "Freight value is the customer-facing freight charge in the dataset, not necessarily the marketplace's carrier cost.",
+    "No product acquisition cost or full operating cost data is provided; do not calculate profit from these fields.",
+    "Seller metrics are at distinct seller-order grain; multi-seller orders create one exposure per seller.",
+    "Statistical association does not establish causation."
+  ]
+}
